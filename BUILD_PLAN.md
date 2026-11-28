@@ -5,7 +5,7 @@ Live: https://pranav-sri-vasthav-tenali-gnana.github.io/learn-sql/
 Preview locally: `node tools/serve.mjs 5183` → http://localhost:5183 · Validate: `node tools/check.mjs`
 
 Same engine and lesson schema as learn-fastapi (C:\Users\tgpra\Documents\learn-fastapi). localStorage prefix: `joinery:`.
-- `js/course.js`: syllabus (59 lessons, 14 modules). `js/lessons/mXX.js`: `export default { '<lessonId>': {...} }`.
+- `js/course.js`: syllabus (61 lessons, 14 modules). `js/lessons/mXX.js`: `export default { '<lessonId>': {...} }`.
 - `js/app.js` `hl(src, title)`: code highlighting picks SQL (`--` comments), Java (`//`) or Python (`#`) from the code tab title.
 - Playground SQL engine: sql.js 1.12.0 (SQLite WASM) loaded at runtime from cdnjs; MySQL syntax translated in `translate()`, MySQL-like functions registered in `addMysqlFunctions()`.
 
@@ -17,10 +17,10 @@ Beware: lesson text is in single-quoted JS strings (use ’ instead of raw apost
 
 ## Status
 - [x] Engine copied and rebranded (Joinery, `joinery:`), SQL/Java highlighting
-- [x] js/course.js syllabus (59 lessons, 14 modules)
+- [x] js/course.js syllabus (61 lessons, 14 modules)
 - [x] Playground: SQL editor (sql.js + MySQL translation) and join visualizer
 - [x] Normalization Lab
-- [ ] m01 Databases & SQL Basics
+- [x] m01 Databases & SQL Basics (detailed)
 - [ ] m02 Tables, Types & Changing Data
 - [ ] m03 Aggregation & Functions
 - [ ] m04 Joins, Row by Row
@@ -34,4 +34,5 @@ Beware: lesson text is in single-quoted JS strings (use ’ instead of raw apost
 - [ ] m12 SQL from Python
 - [ ] m13 SQL from Java
 - [ ] m14 Capstone Projects
-- [ ] GitHub Pages enabled, live URL checked
+- [x] GitHub Pages enabled (main, root)
+- [ ] Live URL checked

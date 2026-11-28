@@ -5,7 +5,7 @@ An interactive, step-by-step SQL course in MySQL 8 syntax: relational foundation
 **Live site:** https://pranav-sri-vasthav-tenali-gnana.github.io/learn-sql/
 
 ## What's inside
-- **59 lessons in 14 modules**, grouped into tracks: Foundations · Joins & Queries · Design · Server-side SQL · SQL in Code · Capstone.
+- **61 lessons in 14 modules**, grouped into tracks: Foundations · Joins & Queries · Design · Server-side SQL · SQL in Code · Capstone.
 - Each lesson is an animated step-by-step story (setup → problem → solution → trade-off → recap) with a diagram, live metrics, "what changed", a recap table, a quiz, and a "Build it" tab with real MySQL, Python or Java code.
 - **Playground:**
   - a real SQL editor running SQLite (WebAssembly, via sql.js) in your browser, preloaded with a shop database (customers, products, orders, order_items, employees), example queries, schema view, query plans, transactions, and a MySQL-compatibility layer that translates common MySQL syntax (AUTO_INCREMENT, ENGINE=, SHOW TABLES, DESCRIBE, START TRANSACTION, NOW(), DATE_FORMAT, DATEDIFF…) and tells you what it changed,
