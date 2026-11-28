@@ -33,6 +33,6 @@ Beware: lesson text is in single-quoted JS strings (use ’ instead of raw apost
 - [x] m11 SQL vs NoSQL (detailed)
 - [x] m12 SQL from Python (detailed)
 - [x] m13 SQL from Java (detailed)
-- [ ] m14 Capstone Projects
+- [x] m14 Capstone Projects (detailed)
 - [x] GitHub Pages enabled (main, root)
 - [ ] Live URL checked
