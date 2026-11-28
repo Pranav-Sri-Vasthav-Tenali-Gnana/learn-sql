@@ -27,7 +27,7 @@ Beware: lesson text is in single-quoted JS strings (use ’ instead of raw apost
 - [x] m05 Subqueries, Sets & CTEs (detailed)
 - [x] m06 Window Functions (detailed)
 - [x] m07 Database Design & Normalization (detailed)
-- [ ] m08 Indexes & Query Performance
+- [x] m08 Indexes & Query Performance (detailed)
 - [ ] m09 Transactions & Concurrency
 - [ ] m10 Views, Procedures & Security
 - [x] m11 SQL vs NoSQL (detailed)
