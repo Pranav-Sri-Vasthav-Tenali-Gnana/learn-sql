@@ -30,7 +30,7 @@ Beware: lesson text is in single-quoted JS strings (use ’ instead of raw apost
 - [ ] m08 Indexes & Query Performance
 - [ ] m09 Transactions & Concurrency
 - [ ] m10 Views, Procedures & Security
-- [ ] m11 SQL vs NoSQL
+- [x] m11 SQL vs NoSQL (detailed)
 - [ ] m12 SQL from Python
 - [ ] m13 SQL from Java
 - [ ] m14 Capstone Projects
