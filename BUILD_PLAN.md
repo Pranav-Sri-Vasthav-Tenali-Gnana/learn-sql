@@ -24,7 +24,7 @@ Beware: lesson text is in single-quoted JS strings (use ’ instead of raw apost
 - [x] m02 Tables, Types & Changing Data (detailed)
 - [x] m03 Aggregation & Functions (detailed)
 - [x] m04 Joins, Row by Row (detailed)
-- [ ] m05 Subqueries, Sets & CTEs
+- [x] m05 Subqueries, Sets & CTEs (detailed)
 - [ ] m06 Window Functions
 - [x] m07 Database Design & Normalization (detailed)
 - [ ] m08 Indexes & Query Performance
