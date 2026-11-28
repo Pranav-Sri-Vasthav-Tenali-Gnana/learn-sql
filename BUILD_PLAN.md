@@ -23,7 +23,7 @@ Beware: lesson text is in single-quoted JS strings (use ’ instead of raw apost
 - [x] m01 Databases & SQL Basics (detailed)
 - [x] m02 Tables, Types & Changing Data (detailed)
 - [ ] m03 Aggregation & Functions
-- [ ] m04 Joins, Row by Row
+- [x] m04 Joins, Row by Row (detailed)
 - [ ] m05 Subqueries, Sets & CTEs
 - [ ] m06 Window Functions
 - [ ] m07 Database Design & Normalization
