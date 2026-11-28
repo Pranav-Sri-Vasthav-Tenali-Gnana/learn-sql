@@ -21,7 +21,7 @@ Beware: lesson text is in single-quoted JS strings (use ’ instead of raw apost
 - [x] Playground: SQL editor (sql.js + MySQL translation) and join visualizer
 - [x] Normalization Lab
 - [x] m01 Databases & SQL Basics (detailed)
-- [ ] m02 Tables, Types & Changing Data
+- [x] m02 Tables, Types & Changing Data (detailed)
 - [ ] m03 Aggregation & Functions
 - [ ] m04 Joins, Row by Row
 - [ ] m05 Subqueries, Sets & CTEs
