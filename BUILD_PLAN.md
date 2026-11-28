@@ -32,7 +32,7 @@ Beware: lesson text is in single-quoted JS strings (use ’ instead of raw apost
 - [ ] m10 Views, Procedures & Security
 - [x] m11 SQL vs NoSQL (detailed)
 - [x] m12 SQL from Python (detailed)
-- [ ] m13 SQL from Java
+- [x] m13 SQL from Java (detailed)
 - [ ] m14 Capstone Projects
 - [x] GitHub Pages enabled (main, root)
 - [ ] Live URL checked
