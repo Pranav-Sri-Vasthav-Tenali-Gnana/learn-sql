@@ -28,7 +28,7 @@ Beware: lesson text is in single-quoted JS strings (use ’ instead of raw apost
 - [x] m06 Window Functions (detailed)
 - [x] m07 Database Design & Normalization (detailed)
 - [x] m08 Indexes & Query Performance (detailed)
-- [ ] m09 Transactions & Concurrency
+- [x] m09 Transactions & Concurrency (detailed)
 - [ ] m10 Views, Procedures & Security
 - [x] m11 SQL vs NoSQL (detailed)
 - [x] m12 SQL from Python (detailed)
