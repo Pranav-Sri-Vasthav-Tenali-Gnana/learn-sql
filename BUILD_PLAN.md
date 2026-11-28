@@ -35,4 +35,7 @@ Beware: lesson text is in single-quoted JS strings (use ’ instead of raw apost
 - [x] m13 SQL from Java (detailed)
 - [x] m14 Capstone Projects (detailed)
 - [x] GitHub Pages enabled (main, root)
-- [ ] Live URL checked
+- [x] Live URL checked 2026-11-28: all 61 lessons render (steps 1, 4, last), 13 playground examples run on sql.js, join visualizer counts correct for all 7 join types, Normalization Lab works, no site console errors
+
+## Completion notes (2026-11-28)
+All 61 lessons written and validated (`node tools/check.mjs` → 61/61, 0 problems). Code tabs were reviewed but not executed against a real MySQL server; worth running a few on MySQL 8.4 (docker run -e MYSQL_ROOT_PASSWORD=dev -p 3306:3306 mysql:8.4).
