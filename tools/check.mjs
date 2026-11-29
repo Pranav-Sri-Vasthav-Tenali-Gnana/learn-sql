@@ -14,6 +14,7 @@ for (const m of MODULES) {
       if (!s.n || !s.h || !s.tag) { console.log(id, 'step', i + 1, 'missing n/h/tag'); bad++; }
     });
     for (const q of L.quiz || []) if (q[2] >= q[1].length) { console.log(id, 'bad quiz answer'); bad++; }
+    if (L.steps.length < 10) { console.log(id, `only ${L.steps.length} steps (minimum 10)`); bad++; }
   }
 }
 console.log(`${done}/${total} lessons written, ${bad} problems`);

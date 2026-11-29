@@ -12,7 +12,7 @@ Same engine and lesson schema as learn-fastapi (C:\Users\tgpra\Documents\learn-f
 ## User requirements
 - SQL in lessons is **MySQL 8** syntax (user asked for MySQL, not PostgreSQL). Other dialects only where compared explicitly.
 - Include kinds of SQL (sublanguages + dialects) and a SQL vs NoSQL module; deep joins with proper animations; normalization in depth; SQL from Python and from Java (JDBC, Hibernate/JPA, Spring Data, Liquibase).
-- Lessons DETAILED: 8-11 steps, 2-3 substantial paragraphs per step, callout, "What changed", metrics with '!'/'+', node diagram with per-step overrides and flows, recap table, "Build it" code, 3 quiz questions.
+- Lessons DETAILED: at least 10 steps (enforced by tools/check.mjs), with THEORY steps for the why/how, 2-3 substantial paragraphs per step, callout, "What changed", metrics with '!'/'+', node diagram with per-step overrides and flows, recap table, "Build it" code, 3 quiz questions.
 Beware: lesson text is in single-quoted JS strings (use ’ instead of raw apostrophes; no raw single quotes in text). Code tabs are template strings: escape backticks and ${.
 
 ## Status
@@ -39,3 +39,10 @@ Beware: lesson text is in single-quoted JS strings (use ’ instead of raw apost
 
 ## Completion notes (2026-11-28)
 All 61 lessons written and validated (`node tools/check.mjs` → 61/61, 0 problems). Code tabs were reviewed but not executed against a real MySQL server; worth running a few on MySQL 8.4 (docker run -e MYSQL_ROOT_PASSWORD=dev -p 3306:3306 mysql:8.4).
+
+## Expansion (2026-11-29)
+- Every lesson raised to 10 steps (144 new steps, mostly THEORY: relational algebra, logic laws, join/aggregation internals, normal-form theory, B+trees, optimizer, MVCC visibility, replication, ORM patterns…). New tag style `.tag.THEORY`.
+- Playground: wide 3-column layout; Practice panel (`js/tasks.js`, 20 tasks, graded on a fresh DB copy); join visualizer with Venn diagram, prediction, editable rows, experiments.
+- Normalization Lab: wider decision column, Missions panel.
+- Cheatsheets: guide tabs `#/cheatsheets/guide-playground` and `#/cheatsheets/guide-lab`.
+- Fixed: average product price in m05 (180.91, not 180.21).

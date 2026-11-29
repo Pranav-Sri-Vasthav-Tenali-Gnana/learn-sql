@@ -110,17 +110,29 @@ function rebuild(T) {
   return '-- the original view is recoverable with joins (lossless decomposition)\n' + j.join('\n') + ';';
 }
 
+// Guided missions: each checks the current design and explains what reaching it means.
+const MISSIONS = [
+  { t: 'Reach First Normal Form', ok: (c, r) => c.atomic === 'yes', how: 'Find the cell that holds a list (tags) and give each value its own row.', why: 'Each cell now holds one value. You can index tags, join on them and say “orders tagged express” with an exact match.' },
+  { t: 'Change Ada’s email in exactly one row', ok: (c, r) => r.updAda === 1, how: 'Watch “rows to update Ada’s email”. Which table should own customer facts?', why: 'Customer facts live in one row keyed by customer_id. No update can leave two different emails for Ada.' },
+  { t: 'Rename the standing desk in exactly one row', ok: (c, r) => r.updDesk === 1, how: 'Product name depends on sku, not on the order line. Move it.', why: 'Product facts are stored once per sku, so renaming cannot miss a row.' },
+  { t: 'Reach 2NF', ok: (c, r) => r.nf === '2NF' || r.nf.startsWith('BCNF'), how: 'Remove partial dependencies: facts that depend on only part of the key (order_id, line_no).', why: 'Every non-key column depends on the whole key. Order header facts are no longer repeated per line.' },
+  { t: 'Remove the transitive city → country dependency', ok: (c, r) => c.cities === 'yes', how: 'Country depends on the city, not on the customer. Give cities their own table.', why: 'London is stored with its country once. Two London customers can no longer disagree about the country.' },
+  { t: 'Spot the trap: drop paid_price and read why', ok: c => c.price === 'drop' || localStorage.getItem('joinery:lab-trap') === '1', how: 'Set “Price at time of order” to drop it, read the red finding, then set it back.', why: 'Price paid is a historical fact about the line, not a copy of today’s list price. Dropping it loses the 479 discount on order 101. Keep it on the line.' },
+  { t: 'Reach BCNF and keep price history', ok: (c, r) => r.nf.startsWith('BCNF') && c.price === 'keep', how: 'All splits applied, and paid_price kept on the order line.', why: 'This is the fully normalized design: every determinant is a key, nothing is lost, and the original view can be rebuilt with joins.' },
+];
+
 export function renderLab(view) {
   let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
   const cfg = { ...START, ...(saved || {}) };
-  view.innerHTML = `<div class="page"><h1 style="font-size:30px">Normalization Lab</h1>
-    <p class="note">Start from a wide “order spreadsheet” and decide how to split it. See the normal form you reach, the update/insert/delete anomalies that remain, how much data is repeated, the MySQL tables you would create, and the join that rebuilds the original view.</p>
+  view.innerHTML = `<div class="page wide"><h1 style="font-size:30px">Normalization Lab</h1>
+    <p class="note">Start from a wide “order spreadsheet” and decide how to split it. See the normal form you reach, the update/insert/delete anomalies that remain, how much data is repeated, the MySQL tables you would create, and the join that rebuilds the original view. New here? Read <a href="#/cheatsheets/guide-lab" style="color:var(--acc)">How to use the Normalization Lab</a>.</p>
     <div class="ptabs"><button class="btn" data-p="start">Start from the spreadsheet</button><button class="btn" data-p="best">Show a normalized design</button></div>
-    <div class="tool"><div class="card ctl"><div class="blocks">${Object.entries(OPTS).map(([k, [label, opts]]) => `<div class="blk"><b>${label}</b><select data-k="${k}" aria-label="${label}">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></div>`).join('')}</div>
+    <div class="tool three lab"><div class="card ctl"><div class="blocks">${Object.entries(OPTS).map(([k, [label, opts]]) => `<div class="blk"><b>${label}</b><select data-k="${k}" aria-label="${label}">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></div>`).join('')}</div>
       <p class="note">Functional dependencies in this data:<br><code>order_id → order_date, customer_id</code><br><code>customer_id → name, email, city</code><br><code>city → country</code><br><code>sku → product, category, list_price</code><br><code>(order_id, line_no) → sku, qty, paid_price</code><br><code>order_id ↠ tag</code> (multi-valued)</p></div>
     <div class="card out"><div class="scores" id="sc"></div><div id="warn"></div><div id="tables"></div>
       <div class="codeview" style="display:block;position:static"><h4>MYSQL DDL</h4><pre id="ddl"></pre></div>
-      <div class="codeview" style="display:block;position:static;margin-top:10px"><h4>REBUILD THE ORIGINAL VIEW</h4><pre id="rb"></pre></div></div></div></div>`;
+      <div class="codeview" style="display:block;position:static;margin-top:10px"><h4>REBUILD THE ORIGINAL VIEW</h4><pre id="rb"></pre></div></div>
+    <div class="card side-panel" id="missions"></div></div></div>`;
   const sels = [...view.querySelectorAll('select[data-k]')];
   const sync = () => sels.forEach(s => { s.value = cfg[s.dataset.k]; });
   const draw = () => {
@@ -135,6 +147,12 @@ export function renderLab(view) {
     view.querySelector('#tables').innerHTML = r.T.map(t => `<h4 class="note" style="margin:12px 0 4px">${esc(t.name)} <span style="opacity:.7">PK (${t.key.join(', ')}) · ${t.rows.length} rows</span></h4><div style="overflow:auto"><table class="rtable" style="width:100%"><tr>${t.cols.map(c => `<th>${t.key.includes(c) ? '🔑 ' : ''}${esc(c)}</th>`).join('')}</tr>${t.rows.map(row => `<tr>${t.cols.map(c => `<td>${esc(row[c])}</td>`).join('')}</tr>`).join('')}</table></div>`).join('');
     view.querySelector('#ddl').textContent = ddl(r.T);
     view.querySelector('#rb').textContent = rebuild(r.T);
+    if (cfg.price === 'drop') try { localStorage.setItem('joinery:lab-trap', '1'); } catch { /* ignore */ }
+    const got = MISSIONS.filter(m => m.ok(cfg, r)).length;
+    view.querySelector('#missions').innerHTML = `<div class="tp-head"><h3>MISSIONS</h3><span class="note">${got} / ${MISSIONS.length} reached</span></div>
+      <div class="bar"><i style="width:${got / MISSIONS.length * 100}%"></i></div>
+      <p class="note" style="margin:0">Change the dropdowns on the left. Missions tick themselves when the current design meets them. Start from the spreadsheet to try them in order.</p>
+      <ol class="exps missions">${MISSIONS.map(m => { const ok = m.ok(cfg, r); return `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓ ' : ''}${esc(m.t)}</b><br><span class="note">${esc(ok ? m.why : m.how)}</span></li>`; }).join('')}</ol>`;
   };
   sels.forEach(s => s.onchange = () => { cfg[s.dataset.k] = s.value; draw(); });
   view.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { Object.assign(cfg, b.dataset.p === 'best' ? BEST : START); sync(); draw(); });

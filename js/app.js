@@ -227,12 +227,66 @@ function showHome() {
 }
 
 /* ---------- cheatsheets (built from lesson content) ---------- */
+const GUIDES = {
+  'guide-playground': ['How to use the Playground', `
+    <p>The Playground has two tools: a <b>SQL editor</b> with a real database in your browser, and a <b>Join visualizer</b> that animates joins row by row. Nothing you do there can break anything: it all lives in this tab.</p>
+    <h3>SQL editor: the three columns</h3>
+    <ol><li><b>Left: examples and schema.</b> Click an example button to load and run a ready-made query. Under SCHEMA you see every table, its row count and columns (PK marks the primary key). Click a table name to run <code>SELECT * FROM table LIMIT 20</code>.</li>
+      <li><b>Middle: the editor.</b> Type SQL, then press <b>Run</b> or <code>Ctrl/⌘ + Enter</code>. Several statements separated by <code>;</code> run in order and every result set is shown. The status line shows result sets, time, and rows changed by INSERT/UPDATE/DELETE.</li>
+      <li><b>Right: Practice.</b> Twenty guided tasks from basics to window functions. Each has a goal, a numbered <b>Try this</b> list (change this, remove that, watch what happens), and buttons to load, check and reveal.</li></ol>
+    <h3>Working through a practice task</h3>
+    <ol><li>Read the goal. Predict what the answer should look like (how many rows? which columns?).</li>
+      <li>Press <b>Load starter</b>. The starter is deliberately incomplete or wrong in an instructive way.</li>
+      <li>Follow the <b>Try this</b> steps one at a time, running after each change. The point is to see cause and effect: “I changed INNER to LEFT and Margaret appeared”.</li>
+      <li>Press <b>Check my answer</b>. Your query runs on a fresh copy of the sample data and is compared with the expected result: same number of columns and the same rows (order only matters when the task asks for sorting). Column names do not matter.</li>
+      <li>Stuck? <b>Show solution</b>, read it, hide it, and type it yourself.</li>
+      <li>Tasks with <b>Mark as explored</b> (constraints, transactions, indexes) have no single answer: follow the steps and watch what happens.</li></ol>
+    <h3>MySQL vs the engine you are using</h3>
+    <p>Lessons are written in MySQL 8. The Playground runs SQLite (compiled to WebAssembly). Common MySQL syntax is translated automatically, and a line under the editor tells you what changed: <code>AUTO_INCREMENT</code>, <code>ENGINE=InnoDB</code>, <code>UNSIGNED</code>, <code>START TRANSACTION</code>, <code>SHOW TABLES</code>, <code>DESCRIBE t</code>, <code>EXPLAIN</code>, backtick identifiers, and the functions <code>NOW()</code>, <code>CURDATE()</code>, <code>DATE_FORMAT</code>, <code>DATEDIFF</code>, <code>YEAR/MONTH/DAY</code>, <code>GREATEST/LEAST</code>, <code>CONCAT_WS</code>. Not translated: <code>IF()</code> (use <code>CASE WHEN</code>), <code>LEFT()/RIGHT()</code> (use <code>SUBSTR</code>), stored procedures, users and privileges.</p>
+    <h3>Transactions and resetting</h3>
+    <ul><li><code>START TRANSACTION;</code> … <code>ROLLBACK;</code> undoes your changes; <code>COMMIT;</code> keeps them.</li>
+      <li>If you see “cannot start a transaction within a transaction”, one is still open: run <code>ROLLBACK;</code> first.</li>
+      <li><b>Reset database</b> throws everything away and reloads the sample data. Your query text is kept.</li></ul>
+    <h3>Join visualizer</h3>
+    <ol><li>Pick a join type. The Venn diagram shows which rows survive; the MySQL box shows the query.</li>
+      <li>Type a guess in <b>Predict the row count</b> and press Check before playing. Predicting first is what makes it stick.</li>
+      <li>Press <b>Play</b> (or <b>Step</b> for one comparison at a time). Green = the ON condition is true, red = false, purple = a row kept with NULL padding.</li>
+      <li><b>Change the data</b>: delete rows with ✕, add a customer or an order (even one pointing at a customer that does not exist), then replay. Work through the Experiments list on the right.</li></ol>
+    <h3>Suggested routine</h3>
+    <p>After each lesson, open the Playground, do the practice task linked to that lesson, then change the query in one more way of your own and predict the result before you run it.</p>`],
+  'guide-lab': ['How to use the Normalization Lab', `
+    <p>The Lab starts from one wide “order spreadsheet”: one row per order line, with order, customer, city, product and tag facts all repeated in it. You decide how to split it and the Lab shows the consequences immediately.</p>
+    <h3>The screen</h3>
+    <ol><li><b>Left: decisions.</b> Six dropdowns, one per design decision (1NF tags, 2NF order header, products, customers, city → country, price at time of order). Under them are the <b>functional dependencies</b> in the data: <code>A → B</code> means “knowing A tells you B”. Every split should follow one of these arrows.</li>
+      <li><b>Middle: the result.</b> Score tiles (normal form reached, number of tables, cells stored, rows you must touch to change Ada’s email or rename the desk), the list of remaining anomalies with the lesson that explains each, the actual tables with 🔑 key columns, the MySQL <code>CREATE TABLE</code> statements, and the join query that rebuilds the original spreadsheet.</li>
+      <li><b>Right: Missions.</b> Goals that tick themselves when your current design meets them.</li></ol>
+    <h3>A good first session</h3>
+    <ol><li>Press <b>Start from the spreadsheet</b>. Note the red findings and that changing Ada’s email touches 3 rows.</li>
+      <li>Split tags into one row per tag (1NF). Read how the finding list changes.</li>
+      <li>Move the order header out (2NF): order_date and customer_id depend only on order_id, which is just part of the key.</li>
+      <li>Move products, then customers, then cities out (3NF/BCNF). Watch “rows to update” fall to 1 and the cells stored fall.</li>
+      <li>Try dropping paid_price and read why that is a mistake, then keep it.</li>
+      <li>Read the rebuild query: joining the tables gives back the original rows. That is what a <b>lossless decomposition</b> means.</li></ol>
+    <h3>How to read the tiles</h3>
+    <ul><li><b>Normal form</b>: the highest form every table satisfies. One bad table caps the whole design.</li>
+      <li><b>Cells stored</b>: a rough measure of redundancy. Lower is better until you start losing facts.</li>
+      <li><b>Rows to update</b>: more than 1 means an <b>update anomaly</b> is possible: change one copy, forget another, and the database now contradicts itself.</li></ul>
+    <p>Then compare with the lessons on 1NF, 2NF, 3NF, BCNF and denormalization in module 07. <b>Show a normalized design</b> jumps straight to the answer if you want to compare.</p>`],
+};
+
 async function showCheats(mid) {
   curL = null; renderSide(null);
-  const m = MODULES.find(x => x.id === mid) || MODULES[0];
-  const content = await loadModule(m);
-  view.innerHTML = `<div class="page"><h1 style="font-size:30px">Cheatsheets</h1><p class="note">One page per module, built from the key ideas in each lesson. Use your browser's print option to save as PDF.</p>
-    <div class="chips">${MODULES.map(x => `<a href="#/cheatsheets/${x.id}" class="${x.id === m.id ? 'on' : ''}">${esc(x.t)}</a>`).join('')}</div>
+  const g = GUIDES[mid];
+  const m = g ? null : MODULES.find(x => x.id === mid) || MODULES[0];
+  const content = g ? {} : await loadModule(m);
+  const chips = `<div class="chips">${MODULES.map(x => `<a href="#/cheatsheets/${x.id}" class="${m && x.id === m.id ? 'on' : ''}">${esc(x.t)}</a>`).join('')}<span class="sep"></span>${Object.entries(GUIDES).map(([k, [t]]) => `<a href="#/cheatsheets/${k}" class="guide ${k === mid ? 'on' : ''}">${esc(t)}</a>`).join('')}</div>`;
+  if (g) {
+    view.innerHTML = `<div class="page"><h1 style="font-size:30px">Cheatsheets</h1><p class="note">One page per module, plus how-to guides for the interactive tools.</p>${chips}
+      <div class="card cheat guide-card"><h2>${esc(g[0])}</h2>${g[1]}</div></div>`;
+    return;
+  }
+  view.innerHTML = `<div class="page"><h1 style="font-size:30px">Cheatsheets</h1><p class="note">One page per module, built from the key ideas in each lesson, plus how-to guides for the Playground and the Normalization Lab. Use your browser's print option to save as PDF.</p>
+    ${chips}
     <div class="card cheat"><h2>${esc(m.t)}</h2><div class="sub">${esc(m.d)}</div><div class="cheat-grid">
     ${m.ls.map(([id, t, sub]) => {
       const L = content[id];
