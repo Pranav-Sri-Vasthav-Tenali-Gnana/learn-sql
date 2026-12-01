@@ -4,7 +4,7 @@ import { SQL_TASKS, JOIN_TASKS } from './tasks.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const md = s => esc(s).replace(/`(.+?)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const TOOLS = [['sql', 'SQL editor'], ['joins', 'Join visualizer']];
-const SQLJS = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.12.0/';
+import { SEED, translate, addMysqlFunctions, loadSqlJs, freshDb, sameResult } from './sqlcore.js';
 
 export function renderPlayground(view, tool = 'sql') {
   if (!TOOLS.some(t => t[0] === tool)) tool = 'sql';
@@ -14,34 +14,6 @@ export function renderPlayground(view, tool = 'sql') {
     <div id="tool"></div></div>`;
   ({ sql: sqlEditor, joins: joinViz })[tool](view.querySelector('#tool'));
 }
-
-/* ---------- sample database ---------- */
-const SEED = `
-CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE, city TEXT, joined_at TEXT NOT NULL);
-CREATE TABLE products  (id INTEGER PRIMARY KEY, sku TEXT UNIQUE NOT NULL, name TEXT NOT NULL, category TEXT NOT NULL, price NUMERIC NOT NULL CHECK (price > 0));
-CREATE TABLE orders    (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered_at TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('pending','paid','shipped','cancelled')));
-CREATE TABLE order_items (order_id INTEGER NOT NULL REFERENCES orders(id), product_id INTEGER NOT NULL REFERENCES products(id), qty INTEGER NOT NULL CHECK (qty > 0), unit_price NUMERIC NOT NULL, PRIMARY KEY (order_id, product_id));
-CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, dept TEXT NOT NULL, salary INTEGER NOT NULL, manager_id INTEGER REFERENCES employees(id), hired_at TEXT NOT NULL);
-INSERT INTO customers VALUES
- (1,'Ada Lovelace','ada@example.com','London','2025-01-14'),(2,'Grace Hopper','grace@example.com','New York','2025-02-03'),
- (3,'Alan Turing','alan@example.com','London','2025-02-20'),(4,'Katherine Johnson','kj@example.com','Hampton','2025-03-11'),
- (5,'Linus Torvalds','linus@example.com','Portland','2025-04-02'),(6,'Margaret Hamilton',NULL,'Boston','2025-05-19');
-INSERT INTO products VALUES
- (1,'DSK-0001','Standing desk','furniture',499.00),(2,'CHR-0002','Office chair','furniture',249.00),(3,'LMP-0003','Desk lamp','lighting',39.90),
- (4,'MON-0004','27" monitor','electronics',329.00),(5,'KBD-0005','Mechanical keyboard','electronics',119.00),(6,'CBL-0006','USB-C cable','electronics',12.50),
- (7,'PLT-0007','Plant pot','decor',18.00);
-INSERT INTO orders VALUES
- (101,1,'2025-06-01 10:15:00','shipped'),(102,1,'2025-06-20 18:40:00','paid'),(103,2,'2025-06-21 09:05:00','shipped'),
- (104,3,'2025-07-02 14:30:00','cancelled'),(105,2,'2025-07-15 11:00:00','pending'),(106,4,'2025-07-16 16:45:00','paid'),
- (107,1,'2025-08-03 08:20:00','shipped'),(108,5,'2025-08-09 21:10:00','paid');
-INSERT INTO order_items VALUES
- (101,1,1,479.00),(101,3,2,39.90),(102,5,1,119.00),(102,6,3,12.50),(103,4,2,329.00),(103,6,2,12.50),(104,2,1,249.00),
- (105,7,4,18.00),(106,1,1,499.00),(106,2,1,249.00),(106,3,1,39.90),(107,4,1,315.00),(108,5,2,119.00),(108,6,1,12.50);
-INSERT INTO employees VALUES
- (1,'Maya','Exec',250000,NULL,'2019-01-07'),(2,'Omar','Engineering',180000,1,'2019-06-01'),(3,'Lena','Sales',150000,1,'2020-02-17'),
- (4,'Ravi','Engineering',140000,2,'2021-03-08'),(5,'Mei','Engineering',145000,2,'2021-09-13'),(6,'Tom','Engineering',120000,4,'2023-01-09'),
- (7,'Ines','Sales',98000,3,'2023-05-22'),(8,'Kofi','Sales',98000,3,'2024-02-05'),(9,'Sara','Engineering',120000,4,'2024-07-01');
-`;
 
 const EXAMPLES = [
   ['Basics', 'SELECT name, city FROM customers\nWHERE city = \'London\'\nORDER BY name;'],
@@ -58,81 +30,6 @@ const EXAMPLES = [
   ['Index + plan', 'CREATE INDEX ix_orders_customer ON orders(customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 1;'],
   ['Transaction', 'START TRANSACTION;\nUPDATE products SET price = ROUND(price * 0.9, 2) WHERE category = \'electronics\';\nSELECT name, price FROM products WHERE category = \'electronics\';\nROLLBACK;\nSELECT name, price FROM products WHERE category = \'electronics\';'],
 ];
-
-/* MySQL → SQLite translation for common syntax. Returns [sql, notes]. */
-function translate(sql) {
-  const notes = [];
-  const rep = (re, to, note) => { if (re.test(sql)) { sql = sql.replace(re, to); notes.push(note); } };
-  rep(/\bINT(?:EGER)?(\s+UNSIGNED)?\s+AUTO_INCREMENT\s+PRIMARY\s+KEY/gi, 'INTEGER PRIMARY KEY', 'INT AUTO_INCREMENT PRIMARY KEY → INTEGER PRIMARY KEY (SQLite auto-assigns rowids)');
-  rep(/\s+AUTO_INCREMENT\b/gi, '', 'removed AUTO_INCREMENT');
-  rep(/\bUNSIGNED\b/gi, '', 'removed UNSIGNED (SQLite has no unsigned types)');
-  rep(/\)\s*ENGINE\s*=\s*\w+[^;]*/gi, ')', 'removed ENGINE=… / table options');
-  rep(/\bSTART\s+TRANSACTION\b/gi, 'BEGIN', 'START TRANSACTION → BEGIN');
-  rep(/^\s*SHOW\s+TABLES\s*;?/gim, "SELECT name AS table_name FROM sqlite_master WHERE type='table' ORDER BY name;", 'SHOW TABLES → sqlite_master query');
-  rep(/^\s*(?:DESCRIBE|DESC)\s+(\w+)\s*;?/gim, 'PRAGMA table_info($1);', 'DESCRIBE t → PRAGMA table_info(t)');
-  rep(/\bEXPLAIN\s+(?!QUERY\s+PLAN)(?:ANALYZE\s+|FORMAT\s*=\s*\w+\s+)?(SELECT|WITH|UPDATE|DELETE)/gi, 'EXPLAIN QUERY PLAN $1', 'EXPLAIN → EXPLAIN QUERY PLAN (SQLite plan format differs from MySQL)');
-  rep(/`([^`]+)`/g, '"$1"', 'backtick identifiers → double quotes');
-  return [sql, notes];
-}
-
-function addMysqlFunctions(db) {
-  const fmt = (d, f) => {
-    const dt = new Date(String(d).replace(' ', 'T') + (String(d).length <= 10 ? 'T00:00:00' : ''));
-    if (isNaN(dt)) return null;
-    const p = n => String(n).padStart(2, '0');
-    const M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    return String(f).replace(/%([YymdHisMbeD%])/g, (_, c) => ({ Y: dt.getFullYear(), y: p(dt.getFullYear() % 100), m: p(dt.getMonth() + 1), d: p(dt.getDate()), e: dt.getDate(), H: p(dt.getHours()), i: p(dt.getMinutes()), s: p(dt.getSeconds()), M: M[dt.getMonth()], b: M[dt.getMonth()].slice(0, 3), D: dt.getDate(), '%': '%' }[c]));
-  };
-  const day = d => Math.floor(new Date(String(d).slice(0, 10) + 'T00:00:00Z') / 86400000);
-  db.create_function('NOW', () => new Date().toISOString().slice(0, 19).replace('T', ' '));
-  db.create_function('CURDATE', () => new Date().toISOString().slice(0, 10));
-  db.create_function('DATE_FORMAT', fmt);
-  db.create_function('DATEDIFF', (a, b) => (a == null || b == null) ? null : day(a) - day(b));
-  db.create_function('YEAR', d => d == null ? null : +String(d).slice(0, 4));
-  db.create_function('MONTH', d => d == null ? null : +String(d).slice(5, 7));
-  db.create_function('DAY', d => d == null ? null : +String(d).slice(8, 10));
-  db.create_function('GREATEST', (...a) => a.some(x => x == null) ? null : a.reduce((x, y) => x > y ? x : y));
-  db.create_function('LEAST', (...a) => a.some(x => x == null) ? null : a.reduce((x, y) => x < y ? x : y));
-  db.create_function('CONCAT_WS', (sep, ...a) => a.filter(x => x != null).join(sep));
-}
-
-let SQLPromise = null;
-function loadSqlJs() {
-  if (!SQLPromise) SQLPromise = new Promise((resolve, reject) => {
-    if (window.initSqlJs) return resolve(window.initSqlJs({ locateFile: f => SQLJS + f }));
-    const s = document.createElement('script');
-    s.src = SQLJS + 'sql-wasm.js';
-    s.onload = () => window.initSqlJs({ locateFile: f => SQLJS + f }).then(resolve, reject);
-    s.onerror = () => reject(new Error('Could not load the SQL engine (sql.js from cdnjs). Check your connection.'));
-    document.head.appendChild(s);
-  });
-  return SQLPromise;
-}
-
-function freshDb(SQL) {
-  const db = new SQL.Database();
-  db.run('PRAGMA foreign_keys = ON;');
-  db.run(SEED);
-  addMysqlFunctions(db);
-  return db;
-}
-
-
-/* ---------- result comparison for practice tasks ---------- */
-const norm = v => v === null ? 'NULL' : typeof v === 'number' ? String(Math.round(v * 1e6) / 1e6) : String(v);
-function sameResult(a, b, ordered) {
-  if (!a && !b) return [true, 'Correct: both return 0 rows.'];
-  if (!a) return [false, `Your query returned 0 rows; the expected result has ${b.values.length}.`];
-  if (!b) return [false, `The expected result has 0 rows; yours has ${a.values.length}.`];
-  if (a.columns.length !== b.columns.length) return [false, `You returned ${a.columns.length} column(s); the expected result has ${b.columns.length} (${b.columns.join(', ')}).`];
-  if (a.values.length !== b.values.length) return [false, `You returned ${a.values.length} row(s); the expected result has ${b.values.length}.`];
-  const rows = r => r.values.map(x => x.map(norm).join('\u0001'));
-  const ra = rows(a), rb = rows(b);
-  if (!ordered) { ra.sort(); rb.sort(); }
-  const bad = ra.findIndex((x, i) => x !== rb[i]);
-  if (bad >= 0) return [false, ordered && [...ra].sort().join() === [...rb].sort().join() ? 'Right rows, wrong order. Check your ORDER BY.' : 'Same shape, but some values differ. Compare with the solution row by row.'];
-  return [true, `Correct: ${a.values.length} row(s), ${a.columns.length} column(s) match.`];
-}
 
 const TKEY = 'joinery:tasks';
 const solved = () => { try { return JSON.parse(localStorage.getItem(TKEY) || '{}'); } catch { return {}; } };

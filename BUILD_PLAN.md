@@ -7,7 +7,17 @@ Preview locally: `node tools/serve.mjs 5183` → http://localhost:5183 · Valida
 Same engine and lesson schema as learn-fastapi (C:\Users\tgpra\Documents\learn-fastapi). localStorage prefix: `joinery:`.
 - `js/course.js`: syllabus (61 lessons, 14 modules). `js/lessons/mXX.js`: `export default { '<lessonId>': {...} }`.
 - `js/app.js` `hl(src, title)`: code highlighting picks SQL (`--` comments), Java (`//`) or Python (`#`) from the code tab title.
-- Playground SQL engine: sql.js 1.12.0 (SQLite WASM) loaded at runtime from cdnjs; MySQL syntax translated in `translate()`, MySQL-like functions registered in `addMysqlFunctions()`.
+- SQL engine (shared): `js/sqlcore.js` = sql.js 1.12.0 (SQLite 3.45 WASM) loaded from cdnjs, the sample shop `SEED`, MySQL translation in `translate()`, MySQL-like functions in `addMysqlFunctions()`, `sameResult()`, `flat()`, `runFresh()`. Used by `js/playground.js` and `js/test.js`.
+
+## Test yourself (added 2026-12-01, same design as Dunder’s)
+- Route `#/test` (overview) and `#/test/<lessonId>`; tab in index.html; button on the home page. `js/test.js`, styles under “Test yourself” in css/style.css. Answers in localStorage `joinery:test`.
+- Banks: `js/tests/m01..m14.js`, 45 per lesson (20 m / 12 o / 10 t / 3 c) = **2745 questions**. Kinds:
+  `['m', q, opts, ans, why]` · `['o', sql, opts, ans, why]` (predict the result on the sample DB; options use the flat format `v, v | v, v`) · `['t', q, modelAnswer]` · `['c', title, goal, starterSql, setupSql, solutionSql, ordered?]` (graded by comparing result sets on a fresh DB).
+- Options are shuffled per question in the UI (stable seed `lessonId:index`), because the banks mostly list the answer second.
+- Verify: `npm i sql.js@1.12.0` in any scratch folder, then `node tools/checktests.mjs <that folder> [m01 …]`. It checks structure, runs every 'o' and 'c' on the same engine/seed/translation as the site (answer must equal the engine’s flat result, multi-row results need a top-level ORDER BY, no integer division, solution returns rows, starter must not already pass). Last run: 2745 questions, 915 run on the engine, 0 problems.
+- Snippets must be valid MySQL 8 **and** give the same result in SQLite. Gotchas: no integer division (write 100.0 * a / b); `->`/`->>` only on columns in MySQL (use JSON_EXTRACT/JSON_UNQUOTE on literals); no UPDATE/DELETE reading the same table in a subquery (MySQL error 1093) unless wrapped in a derived table; CONCAT with NULL is NULL (emulated); no ANY/ALL in SQLite (use MIN/MAX); no SELECT without ORDER BY for multi-row answers; avoid case-sensitivity and collation-dependent string comparisons.
+- Engine additions for the banks (also benefit the Playground): CHAR_LENGTH, CONCAT (MySQL NULL semantics), MOD/FLOOR/CEIL/POWER/SQRT/TRUNCATE, LEFT/RIGHT/LPAD/RPAD/REVERSE/REPEAT/LOCATE/SUBSTRING_INDEX, IF, DAYNAME/DAYOFWEEK/WEEKDAY/HOUR/MINUTE/QUARTER/LAST_DAY/TIMESTAMPDIFF, JSON_EXTRACT (MySQL quoting)/JSON_UNQUOTE; translations for GROUP_CONCAT … ORDER BY … SEPARATOR, DATE_ADD/DATE_SUB with INTERVAL (any expression), LAST_INSERT_ID, DROP INDEX … ON, ANALYZE TABLE, FOR UPDATE/FOR SHARE/SKIP LOCKED/NOWAIT (removed), SET TRANSACTION (removed), single-statement triggers, CREATE OR REPLACE VIEW, WITH CHECK OPTION, JSON_ARRAYAGG/OBJECTAGG/LENGTH. Fixed a pre-existing bug: GREATEST/LEAST/CONCAT_WS were registered with a fixed arity (sql.js uses func.length), now variadic.
+- Bash heredocs collapse backslashes: patch JS containing regexes or `\n` with the Edit tool, not `node -e` or heredocs.
 
 ## User requirements
 - SQL in lessons is **MySQL 8** syntax (user asked for MySQL, not PostgreSQL). Other dialects only where compared explicitly.
