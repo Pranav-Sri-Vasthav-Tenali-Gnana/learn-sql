@@ -97,6 +97,6 @@ Every lesson of m01–m14 appears at least once above; `tools/checkprojects.mjs`
 - [x] Visualizer engine `js/sqlviz.js` + `tools/checkviz.mjs` (2026-12-06: 60 preset runs incl. every scenario × isolation level, 36 lesson snippets visualizable, 0 problems)
 - [x] Visualizer UI `js/viz.js` + 22 presets (`js/vizpresets.js`) + tab, home, lesson (BUILD IT code) and Playground buttons; project SQL code tabs get 👁 too (runs on the project seed)
 - [x] Two-session (`js/vizmodes.js`: dirty / non-repeatable / phantom / MVCC / deadlock × 4 levels), two-database (Copy to a new database preset) and index modes
-- [ ] Browser check of the index preset and mobile width
+- [x] Browser check of the index preset and mobile width (375 px: #/viz and a project, no page overflow)
 - [ ] Projects: [x] online-store [x] sales-analytics [x] slow-app-rescue [x] payments-ledger [x] saas-backend [ ] app-data-layer [ ] db-migration
 - [ ] README, hub card, memory
