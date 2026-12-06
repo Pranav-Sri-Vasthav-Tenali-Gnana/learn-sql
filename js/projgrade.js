@@ -57,3 +57,11 @@ export function gradeSchema(SQL, seed, T, learnerSql) {
 }
 
 export const grade = (SQL, seed, T, learnerSql) => T.k === 'schema' ? gradeSchema(SQL, seed, T, learnerSql) : gradeSql(SQL, seed, T, learnerSql);
+
+/* Database for the Visualizer: a project seed when given; an empty database when the SQL creates its own copy of a
+   sample-shop table (lesson snippets that start with CREATE TABLE customers …); otherwise the sample shop. */
+export function vizDb(SQL, sql, seed, freshDb) {
+  if (seed) return projectDb(SQL, seed);
+  if (/\bCREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?[`"]?(customers|products|orders|order_items|employees)[`"]?\s*\(/i.test(sql)) return projectDb(SQL, '');
+  return freshDb(SQL);
+}

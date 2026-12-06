@@ -97,7 +97,7 @@ function lessonShell(L) {
           <div class="stage-ctl">${L.code ? '<button class="btn" id="codeBtn">&lt;/&gt; Build it</button>' : ''}<button class="btn" id="replayBtn">↻ Replay</button><button class="btn" id="pauseBtn">❚❚ Pause</button></div></div>
         <div class="svgwrap"><svg id="svg"></svg></div>
         <div class="legend"><span><i style="background:var(--acc)"></i>data flow</span><span><i style="background:var(--warn)"></i>busy</span><span><i style="background:var(--bad)"></i>failure</span><span><i style="background:var(--acc2)"></i>request</span></div>
-        ${L.code ? `<div class="codeview"><h4>BUILD IT · ${esc(L.code.title || 'PYTHON')}</h4><pre>${hl(L.code.src, L.code.title)}</pre></div>` : ''}
+        ${L.code ? `<div class="codeview"><h4>BUILD IT · ${esc(L.code.title || 'PYTHON')}<button class="btn vizbtn" id="vizBtn" hidden title="Step through this SQL in the Visualizer">👁 Visualize</button></h4><pre>${hl(L.code.src, L.code.title)}</pre></div>` : ''}
       </div>
       <div class="card timeline"><div class="tl-head"><span>IN THIS LESSON</span><span id="tlCount"></span></div><div class="tl" id="tl">
         ${L.steps.map((s, i) => `<button data-i="${i}"><span class="n">${i + 1}</span><span class="t">${esc(s.n)}</span></button>`).join('')}</div></div>
@@ -196,6 +196,8 @@ async function showLesson(id, step) {
   $('#replayBtn').onclick = replay;
   $('#pauseBtn').onclick = togglePause;
   const cb = $('#codeBtn'); if (cb) cb.onclick = () => { $('#stage').classList.toggle('code'); cb.classList.toggle('on'); };
+  const vb = $('#vizBtn');
+  if (vb && /SQL/i.test(L.code.title || '') && !/PYTHON|JAVA/i.test(L.code.title || '') && !L.code.noviz) import('./viz.js').then(V => V.canViz(L.code.src).then(ok => { vb.hidden = !ok; vb.onclick = () => V.openInViz(L.code.src); }));
   const quiz = $('#quiz');
   if (quiz) quiz.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -221,7 +223,7 @@ function showHome() {
     <div class="hero"><div><div class="crumb">INTERACTIVE COURSE · ${MODULES.length} MODULES · ${LESSONS.length} LESSONS</div>
       <h1>Learn SQL<br><em>one row at a time.</em></h1>
       <p>Every concept, from SELECT and joins to normalization, indexes, transactions and SQL from Python and Java, is a short animated story: a setup, a problem, a fix, the trade-off, and a recap. Watch the rows move, then run the query yourself.</p>
-      <div class="cta"><a class="btn primary" href="#/${nextL.id}/1">${done ? 'Continue' : 'Start learning'}: ${esc(nextL.t)} →</a><a class="btn" href="#/projects">Guided projects</a><a class="btn" href="#/test">Test yourself</a><a class="btn" href="#/cheatsheets">Cheatsheets</a></div></div>
+      <div class="cta"><a class="btn primary" href="#/${nextL.id}/1">${done ? 'Continue' : 'Start learning'}: ${esc(nextL.t)} →</a><a class="btn" href="#/viz">Visualizer</a><a class="btn" href="#/projects">Guided projects</a><a class="btn" href="#/test">Test yourself</a><a class="btn" href="#/cheatsheets">Cheatsheets</a></div></div>
       <div class="stats"><div><b>${LESSONS.length}</b><small>lessons</small></div><div><b>${done}</b><small>completed</small></div><div><b>${MODULES.length}</b><small>modules</small></div></div></div>
     ${[...new Set(MODULES.map(m => m.g))].map(g => `<div class="section-title">${esc(g.toUpperCase())}</div>
     <div class="grid">${MODULES.map((m, i) => m.g !== g ? '' : `<div class="card mcard"><div class="hd"><span class="num">MODULE ${String(i + 1).padStart(2, '0')}</span><span class="badge" style="border-color:${m.c};color:${m.c}">${m.lv}</span></div>

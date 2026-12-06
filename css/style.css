@@ -405,3 +405,91 @@ button.x:hover{color:var(--bad)}
 .pj-ctabs{display:flex;gap:4px;margin-bottom:6px} .pj-ctabs button{background:none;border:1px solid var(--line2);border-radius:6px;padding:3px 9px;color:var(--muted);font:600 11px 'IBM Plex Mono';cursor:pointer} .pj-ctabs button.on{border-color:var(--acc);color:var(--acc)}
 .pj-viz{margin-top:6px;font-size:12px}
 .lhr .ref{font-size:12px;color:var(--faint);margin-top:6px;max-width:360px}
+
+/* ---------- Visualizer (layout from Dunder) ---------- */
+.vz{display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);gap:16px;align-items:start}
+.vctl{display:flex;gap:6px;align-items:center}.vctl input{flex:1;accent-color:var(--acc)}
+.vstage{position:relative;padding:16px;min-height:480px;overflow:auto}
+.vstage svg#arrows{position:absolute;left:0;top:0;pointer-events:none}
+@media (max-width:1100px){.vz{grid-template-columns:1fr}}
+.vzbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vsplit{display:none}
+body.vz-open{overflow:hidden}
+.vz.max{position:fixed;inset:0;z-index:60;background:var(--bg);padding:10px;gap:0;grid-template-columns:var(--vzl,22%) 10px minmax(0,1fr);align-items:stretch;height:100vh;box-sizing:border-box}
+.vz.max .ctl{position:relative;display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0;padding:12px}
+.vz.max .vpre{display:none}
+.vz.max .vctl{flex-wrap:wrap}.vz.max .vctl input{min-width:100%;order:-1}
+.vz.max .pyout{max-height:18vh;overflow:auto;flex:0 0 auto}
+.vz.max .vstage{min-height:0;height:100%;box-sizing:border-box}
+.vz.max .vsplit{display:block;cursor:col-resize;border-radius:4px;margin:0 2px}
+.vz.max .vsplit:hover,.vz.max .vsplit:active{background:color-mix(in srgb,var(--acc) 35%,transparent)}
+@media (max-width:1100px){.vz.max{grid-template-columns:var(--vzl,30%) 10px minmax(0,1fr)}}
+.ved{display:flex;height:380px;min-height:120px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;overflow:hidden;resize:vertical;font:12.5px/20px 'IBM Plex Mono'}
+.ved:focus-within{border-color:var(--acc)}
+.ved-gut{flex:0 0 38px;overflow:hidden;background:var(--panel2);border-right:1px solid var(--line);color:var(--faint);text-align:right;user-select:none}
+.ved-gut>div{padding:8px 0}.ved-gut>div>div{height:20px;padding-right:8px}
+.ved-main{position:relative;flex:1;min-width:0;overflow:hidden}
+.ved-hl{position:absolute;inset:0;overflow:hidden;pointer-events:none}.ved-hl>div{padding:8px 0}.ved-hl>div>div{height:20px}
+.ved .cur{background:color-mix(in srgb,var(--good) 22%,transparent);box-shadow:inset 3px 0 var(--good)}
+.ved .prev{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.ved .ret{background:color-mix(in srgb,var(--acc2) 20%,transparent);box-shadow:inset 3px 0 var(--acc2)}
+.ved-gut .cur,.ved-gut .ret{color:var(--text);font-weight:600;box-shadow:none}
+.ved textarea,.ctl .ved textarea{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;margin:0;padding:8px 10px;border:0;border-radius:0;outline:0;resize:none;background:transparent;color:var(--text);caret-color:var(--acc);font:12.5px/20px 'IBM Plex Mono';white-space:pre;overflow:auto;tab-size:4}
+.vz.max .ved{flex:1 1 200px;height:auto;resize:none}
+.ved-sx{position:absolute;left:0;top:0;margin:0;padding:8px 10px;font:12.5px/20px 'IBM Plex Mono';white-space:pre;tab-size:4;color:var(--text);pointer-events:none;background:none;border:0;min-width:100%;box-sizing:border-box}
+.ved textarea,.ctl .ved textarea{color:transparent!important;-webkit-text-fill-color:transparent}
+.ved textarea::selection{background:color-mix(in srgb,var(--acc) 30%,transparent);-webkit-text-fill-color:transparent}
+.ved textarea::placeholder{-webkit-text-fill-color:var(--faint)}
+.vz .ctl{display:flex;flex-direction:column;gap:8px;padding:12px} .vz .ctl label{font:600 11px 'IBM Plex Mono';color:var(--muted);letter-spacing:.06em}
+.vstage svg#vlinks{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
+.vexp{border-left:3px solid var(--acc);background:var(--panel2);border-radius:8px;padding:8px 12px;margin-bottom:12px} .vexp.bad{border-color:var(--bad)}
+.vexp b{font:600 14px 'IBM Plex Mono'} .vexp p{margin:4px 0 0;font-size:13.5px} .vexp small{color:var(--faint);font:11px 'IBM Plex Mono'}
+.vclause{display:inline-block;font:600 10.5px 'IBM Plex Mono';background:var(--acc-bg);color:var(--acc);border-radius:5px;padding:1px 7px;margin-right:8px;vertical-align:1px}
+.vtables{display:flex;flex-wrap:wrap;gap:26px 40px;align-items:flex-start;position:relative;z-index:1}
+.vresw{margin-top:18px;position:relative;z-index:1}
+.vdbs{display:grid;grid-template-columns:1fr 1fr;gap:18px} .vdb{border:1px dashed var(--line2);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:12px;align-items:flex-start} .vdb-t{font:600 11px 'IBM Plex Mono';color:var(--acc2);letter-spacing:.06em}
+.vtbl{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;font:12px 'IBM Plex Mono';overflow:hidden;max-width:100%}
+.vtbl .vt{padding:5px 9px;border-bottom:1px solid var(--line);font-weight:600;color:var(--acc2);display:flex;gap:8px;align-items:baseline} .vtbl .vt small{color:var(--faint);font-weight:400} .vtbl .vcount{margin-left:auto}
+.vtag{font:600 10px 'IBM Plex Mono';background:var(--warn-bg);color:var(--warn);border-radius:4px;padding:0 5px}
+.vtemp{border-style:dashed;border-color:var(--warn)}
+.vres{border-color:var(--acc)} .vres .vt{color:var(--acc)} .vset{opacity:.9}
+.vtbl table{border-collapse:collapse;width:100%} .vtbl th{padding:4px 8px;text-align:left;color:var(--muted);font-weight:500;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--panel)}
+.vtbl th small{color:var(--acc2)} .vtbl td{padding:3px 8px;border-top:1px solid var(--line);white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.vtbl tr{transition:background-color .3s,opacity .3s}
+.vnull{color:var(--faint)} .vnote{color:var(--warn);font-size:11px} .vmore{padding:4px 9px;color:var(--faint);font-size:11px}
+.vchg s{color:var(--bad);opacity:.8} .vchg{color:var(--good)}
+.st-scan{background:color-mix(in srgb,var(--acc) 16%,transparent);box-shadow:inset 3px 0 var(--acc)}
+.st-match{background:color-mix(in srgb,var(--acc2) 22%,transparent);box-shadow:inset 3px 0 var(--acc2)}
+.st-probe{opacity:.55}
+.st-keep{}
+.st-frame{background:color-mix(in srgb,var(--warn) 18%,transparent)}
+.st-drop{opacity:.32;text-decoration:line-through}
+.st-unknown{opacity:.45;background:color-mix(in srgb,var(--warn) 14%,transparent);text-decoration:line-through}
+.st-new{background:color-mix(in srgb,var(--good) 18%,transparent);box-shadow:inset 3px 0 var(--good)}
+.st-pad td{color:var(--muted)}
+.st-chg{background:color-mix(in srgb,var(--good) 8%,transparent)}
+.st-unc{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--warn) 20%,transparent) 0 6px,transparent 6px 12px)}
+.st-err{background:color-mix(in srgb,var(--bad) 18%,transparent)}
+tr[style*="--g"]>td:first-child{box-shadow:inset 4px 0 hsl(calc(var(--g) * 67 + 170) 70% 55%)}
+.vgrp td{font-weight:600;color:hsl(calc(var(--g) * 67 + 170) 70% 60%);background:var(--panel);padding-top:6px}
+.vlink{fill:none;stroke:var(--acc2);stroke-width:1.5;opacity:.75} .varrow{fill:none;stroke:var(--acc2);stroke-width:1.4;stroke-dasharray:4 3}
+.vprog{margin-bottom:12px;font:12px 'IBM Plex Mono'} .vprog .bar{height:8px;background:var(--chip);border-radius:9px;overflow:hidden;margin:4px 0} .vprog .bar i{display:block;height:100%;background:var(--good);transition:width .5s} .vprog small{color:var(--faint)}
+.vlegend{display:flex;flex-wrap:wrap;gap:4px;font:10.5px 'IBM Plex Mono'} .vlegend span{padding:1px 6px;border-radius:4px;border:1px solid var(--line)}
+.vopt{display:flex;gap:10px;flex-wrap:wrap} .vopt select{display:block;margin-top:3px;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:6px;padding:4px}
+.vshake{animation:vshake .45s} @keyframes vshake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@media (max-width:760px){.vdbs{grid-template-columns:1fr}.vtables{gap:14px}}
+.vizbtn{float:right;font-size:11.5px;padding:2px 9px;margin-top:-3px}
+.vsessions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+.vsessions.deadlock .vsess.on{border-color:var(--bad);animation:vshake .45s}
+.vsess{border:1px solid var(--line2);border-radius:10px;padding:10px;font:12px 'IBM Plex Mono';background:var(--panel2)} .vsess.on{border-color:var(--acc)} .vsess.waiting{border-style:dashed;border-color:var(--warn)}
+.vsess ol{margin:8px 0;padding-left:20px;display:flex;flex-direction:column;gap:3px} .vsess li{color:var(--muted)} .vsess li.cur{color:var(--text);font-weight:600} .vsess li.wait{color:var(--warn)} .vsess li.err{color:var(--bad)}
+.vsees small{font:600 10px 'IBM Plex Mono';color:var(--muted)} .vsees table{border-collapse:collapse;margin-top:3px} .vsees td,.vsees th{padding:2px 8px;border:1px solid var(--line)}
+.vmvcc td{white-space:normal} .vver{display:inline-flex;flex-direction:column;border:1px solid var(--line2);border-radius:6px;padding:2px 7px;margin:2px 4px 2px 0;font-weight:600}
+.vver small{font-weight:400;font-size:10px;color:var(--faint)} .vver.unc{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--warn) 22%,transparent) 0 6px,transparent 6px 12px);border-color:var(--warn)} .vver.old{opacity:.6}
+.vidx{display:flex;flex-direction:column;gap:14px;position:relative;z-index:1}
+.vtree{border:1px dashed var(--line2);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:12px;align-items:center;font:12px 'IBM Plex Mono'} .vtree .vdb-t{align-self:flex-start}
+.vlevel{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center} .vlevel i{color:var(--faint);font-style:normal}
+.vpage{border:1px solid var(--line2);border-radius:6px;padding:4px 8px;background:var(--panel2);display:inline-flex;gap:6px;transition:background-color .3s,border-color .3s} .vpage.hit{border-color:var(--acc);background:var(--acc-bg)}
+.vpage b{font-weight:500;padding:0 3px;border-radius:4px} .vpage b small{color:var(--faint)} .vpage b.hit{background:color-mix(in srgb,var(--acc2) 30%,transparent)}
+.vidx .vtbl table td{padding:2px 7px}
+@media (max-width:1100px){.vsessions{grid-template-columns:1fr}}

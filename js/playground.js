@@ -42,7 +42,7 @@ function sqlEditor(el) {
       <button class="btn" id="reset" style="margin-top:8px">Reset database</button></div>
     <div class="card out">
       <textarea id="q" spellcheck="false" rows="10" aria-label="SQL query" class="sqlbox"></textarea>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" id="run">Run ▶</button><span class="note">Ctrl/⌘ + Enter</span><span class="note" id="stat" style="margin-left:auto"></span></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" id="run">Run ▶</button><button class="btn" id="pgViz" title="Step through this SQL in the Visualizer">👁 Visualize</button><span class="note">Ctrl/⌘ + Enter</span><span class="note" id="stat" style="margin-left:auto"></span></div>
       <div id="tr" class="note"></div><div id="res"></div></div>
     <div class="card side-panel" id="tasks"></div></div>`;
   const $ = s => el.querySelector(s);
@@ -79,6 +79,7 @@ function sqlEditor(el) {
   $('#ex').onclick = e => { const b = e.target.closest('button'); if (b) { q.value = EXAMPLES[+b.dataset.i][1]; run(); } };
   $('#schema').onclick = e => { const a = e.target.closest('[data-t]'); if (a) { q.value = `SELECT * FROM ${a.dataset.t} LIMIT 20;`; run(); } };
   $('#run').onclick = run;
+  $('#pgViz').onclick = () => import('./viz.js').then(V => V.openInViz(q.value));
   q.onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); } };
   $('#reset').onclick = () => { if (SQL) { db.close(); db = freshDb(SQL); schema(); $('#res').innerHTML = '<p class="note">Database reset to the sample data.</p>'; } };
 
