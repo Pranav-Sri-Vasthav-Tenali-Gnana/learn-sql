@@ -22,10 +22,10 @@ export const PROJECTS = [
   { id: 'saas-backend', kind: 'Production', t: 'A Secure Multi-tenant SaaS Backend', lv: 'Advanced', c: '#c084fc', ready: true,
     d: 'Many customers, one database: tenant-isolating views, stored procedures, audit triggers, JSON settings, least-privilege users, an SQL injection found and fixed, and a production checklist.',
     covers: 'views · procedures · triggers · JSON · GRANT/roles · SQL injection · backups · hardening' },
-  { id: 'app-data-layer', kind: 'Production', t: 'The App’s Data Layer: Python, Java & Choosing Storage', lv: 'Intermediate', c: '#4ade80', ready: false,
+  { id: 'app-data-layer', kind: 'Production', t: 'The App’s Data Layer: Python, Java & Choosing Storage', lv: 'Intermediate', c: '#4ade80', ready: true,
     d: 'Build the same feature with a Python driver, SQLAlchemy and pandas, then JDBC, JPA/Hibernate and Spring Data; pools and transactions in code; then decide what stays in MySQL and what goes to NoSQL.',
     covers: 'DB-API · SQLAlchemy · pandas · JDBC · JPA & N+1 · Spring Data · pools · migrations · SQL vs NoSQL' },
-  { id: 'db-migration', kind: 'Production', t: 'Database Migration, End to End', lv: 'Advanced', c: '#f59e0b', ready: false,
+  { id: 'db-migration', kind: 'Production', t: 'Database Migration, End to End', lv: 'Advanced', c: '#f59e0b', ready: true,
     d: 'Move a legacy MySQL 5.7-style database (denormalized, latin1, no FKs, bad dates) to a clean MySQL 8 schema on a new server with no downtime: assess, map, expand, backfill, sync, verify, cut over, contract.',
     covers: 'profiling · mapping · expand/contract · CDC · Flyway/Liquibase/Alembic · batched backfill · checksums · cutover' },
 ];
