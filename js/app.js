@@ -3,6 +3,7 @@ import { Scene } from './scene.js';
 import { renderPlayground } from './playground.js';
 import { renderLab } from './lab.js';
 import { renderTest } from './test.js';
+import { renderProjects, leaveProjects } from './projects.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const view = $('#view'), side = $('#side');
@@ -220,7 +221,7 @@ function showHome() {
     <div class="hero"><div><div class="crumb">INTERACTIVE COURSE · ${MODULES.length} MODULES · ${LESSONS.length} LESSONS</div>
       <h1>Learn SQL<br><em>one row at a time.</em></h1>
       <p>Every concept, from SELECT and joins to normalization, indexes, transactions and SQL from Python and Java, is a short animated story: a setup, a problem, a fix, the trade-off, and a recap. Watch the rows move, then run the query yourself.</p>
-      <div class="cta"><a class="btn primary" href="#/${nextL.id}/1">${done ? 'Continue' : 'Start learning'}: ${esc(nextL.t)} →</a><a class="btn" href="#/test">Test yourself</a><a class="btn" href="#/cheatsheets">Cheatsheets</a></div></div>
+      <div class="cta"><a class="btn primary" href="#/${nextL.id}/1">${done ? 'Continue' : 'Start learning'}: ${esc(nextL.t)} →</a><a class="btn" href="#/projects">Guided projects</a><a class="btn" href="#/test">Test yourself</a><a class="btn" href="#/cheatsheets">Cheatsheets</a></div></div>
       <div class="stats"><div><b>${LESSONS.length}</b><small>lessons</small></div><div><b>${done}</b><small>completed</small></div><div><b>${MODULES.length}</b><small>modules</small></div></div></div>
     ${[...new Set(MODULES.map(m => m.g))].map(g => `<div class="section-title">${esc(g.toUpperCase())}</div>
     <div class="grid">${MODULES.map((m, i) => m.g !== g ? '' : `<div class="card mcard"><div class="hd"><span class="num">MODULE ${String(i + 1).padStart(2, '0')}</span><span class="badge" style="border-color:${m.c};color:${m.c}">${m.lv}</span></div>
@@ -330,12 +331,15 @@ document.addEventListener('keydown', e => {
 /* ---------- router ---------- */
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
-  const tab = ['playground', 'lab', 'cheatsheets', 'test'].includes(parts[0]) ? parts[0] : 'learn';
+  const tab = ['playground', 'viz', 'lab', 'cheatsheets', 'projects', 'test'].includes(parts[0]) ? parts[0] : 'learn';
+  if (tab !== 'projects') leaveProjects();
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   side.classList.remove('open');
   if (parts[0] === 'playground') { curL = null; renderSide(null); renderPlayground(view, parts[1]); }
   else if (parts[0] === 'lab') { curL = null; renderSide(null); renderLab(view); }
   else if (parts[0] === 'cheatsheets') showCheats(parts[1]);
+  else if (parts[0] === 'projects') { curL = null; renderProjects(view, parts, { md, hl }); }
+  else if (parts[0] === 'viz') { curL = null; renderSide(null); import('./viz.js').then(m => m.renderViz(view, { hl })); }
   else if (parts[0] === 'test') { curL = null; renderTest(view, parts[1], { md, renderSide, hl }).then(() => { view.scrollTop = 0; }); }
   else if (parts[0] && byId[parts[0]]) {
     if (curL && curL.id === parts[0]) { const i = (+parts[1] || 1) - 1; if (i !== curIdx) { curIdx = Math.min(i, curL.steps.length - 1); renderStep(); } }

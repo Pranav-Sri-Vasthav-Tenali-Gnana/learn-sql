@@ -56,3 +56,46 @@ All 61 lessons written and validated (`node tools/check.mjs` → 61/61, 0 proble
 - Normalization Lab: wider decision column, Missions panel.
 - Cheatsheets: guide tabs `#/cheatsheets/guide-playground` and `#/cheatsheets/guide-lab`.
 - Fixed: average product price in m05 (180.91, not 180.21).
+
+## Projects & Visualizer (started 2026-12-06)
+Goal: bring Joinery up to the other hub courses with (A) a **Visualizer** tab (the SQL equivalent of Dunder’s Python visualizer, drawn from the database’s point of view) and (B) a **Projects** tab with **7 guided projects** (6 that together cover m01–m14, plus an end-to-end database migration).
+Checkers need sql.js: it is installed git-ignored in this repo (`npm i --no-save --no-package-lock sql.js@1.12.0`), so pass `.` as the sql.js folder.
+
+### A. SQL Visualizer (`#/viz`, tab “Visualizer”)
+- **Files:** `js/sqlviz.js` (step engine: tokenizer, parser for a SQL subset, logical executor producing frames), `js/viz.js` (UI: presets, editor, step controls, ⛶ Maximize with draggable divider, Ctrl+Enter, Esc, ←/→), `js/vizpresets.js` (presets incl. scripted two-session, two-database and index ones), styles under “Visualizer” in css/style.css, `tools/checkviz.mjs`.
+- **Contract:** the engine executes a statement logically, one clause at a time (FROM/JOIN → WHERE → GROUP BY → HAVING → windows → SELECT → DISTINCT → ORDER BY → LIMIT), cap 400 frames. sql.js runs the same SQL; the final frame must equal the real result (`sameResult`, ordered when there is an ORDER BY). Outside the subset, or on any mismatch: “Not visualizable: run it in the Playground”, never a wrong animation.
+- **Frame:** table cards (columns, PK/FK markers, rows with stable keys), the intermediate result, an explanation line, and row states (scan, keep, drop, new, changed old → new, uncommitted, error). Rows animate with FLIP and CSS transitions; join matches drawn as SVG lines.
+- **Covered:** inner/left/right/cross/self joins, fan-out (row count + broken SUM), EXISTS/NOT EXISTS/IN (semi/anti), WHERE with NULL → UNKNOWN, GROUP BY buckets + aggregates, HAVING, CASE, DISTINCT, windows (partitions coloured, running frame, LAG/LEAD, ROW_NUMBER/RANK/DENSE_RANK), ORDER BY, LIMIT/OFFSET, scalar + correlated subqueries (loop per outer row), CTEs as named temp tables, recursive CTE iterations, UNION/INTERSECT/EXCEPT; INSERT VALUES / INSERT … SELECT, UPDATE (old → new), DELETE, FK CASCADE / SET NULL, constraint violation → flash + statement rollback, trigger → audit row, BEGIN/COMMIT/ROLLBACK (hatched uncommitted rows).
+- **Scripted modes** (a preset is a list of steps, not parsed): two-session (dirty / non-repeatable / phantom read per isolation level, lock wait, deadlock, MVCC versions), two-database (`ATTACH DATABASE ':memory:' AS target`, batched copy/transform/backfill with a progress bar and row counts on both sides; reused by the Migration project), index mode (B-tree seek root → leaf vs full scan vs covering index, with SQLite `EXPLAIN QUERY PLAN` and a note on MySQL’s EXPLAIN wording). Scripted presets still run their SQL on sql.js and check the counts they show.
+- **Entry points:** tab + home button; “👁 Visualize” on lesson code tabs whose SQL is in the subset (`code.noviz: true` hides it); Visualize button in the Playground (hand-off through sessionStorage `joinery:viz`).
+
+### B. Projects (`#/projects`, `#/projects/<id>/<step>`)
+- **Files:** engine `js/projects.js` (port of Grounded’s, Python kind removed), catalogue `js/projects/index.js` (`GROUPS`, `PROJECTS`), content `js/projects/<id>.js`, grader `js/projgrade.js` (shared by the browser and the checker), `js/hub.js` (from `node tools/hub-index.mjs`; other courses: py, rest, fast, docker, kafka, sys, ai), `tools/checkprojects.mjs`, `tools/walkprojects.js`. Progress: localStorage `joinery:proj:<id>`.
+- **Project schema:** `{ brief, met, min, ref?, seed, nodes, steps }`. `seed` = the project’s own setup SQL (tables + data, MySQL 8 syntax that `translate()` turns into SQLite; may `ATTACH DATABASE ':memory:' AS target`). Nodes/steps exactly as Grounded (scene node kinds box | db | doc | user | chips | text | plot); the diagram shows tables and relationships and grows with the schema.
+- **Task kinds:** mcq, multi, num, order, text (as Grounded) plus
+  - `sql`: `sql: { starter, setup?, solution, ordered? }`, graded on a fresh DB (project seed, then setup, then the learner’s SQL) with `sameResult(learner’s last result, solution’s last result, ordered)`.
+  - `schema`: `sql: { starter, setup?, solution, tests: [[statement, 'ok' | 'fail', label], …] }`: the learner’s DDL runs on a fresh DB; each test statement runs inside a savepoint and must succeed or fail as stated (e.g. a duplicate email must fail).
+  - The checker requires every starter to fail and every solution to pass.
+- **Links:** `['f', lessonId]` Joinery · `['h', course, id]` hub · `['x', title, https-url, source]` outside, MySQL manual first.
+- **Depth:** 46–54 steps, 27–33 tasks, 10–15 of them sql/schema; a real problem, zero assumed knowledge; at each decision: links → try → hint after one try → answer after the hint; the diagram grows; ends with a recap and a “what interviewers ask” step.
+
+| # | id | Group | Seed | Covers (lessons) |
+|---|----|-------|------|------------------|
+| 1 | `online-store` | Design | messy order spreadsheet → shop tables | m01 what-is-a-database, sql-types-dialects, select-basics, where-filtering · m02 create-tables-types, constraints-keys, insert-update-delete, null-logic · m07 er-modeling, functional-dependencies, first-normal-form, second-normal-form, third-normal-form, bcnf-4nf-5nf, denormalization · m03 aggregate-functions · m14 capstone-ecommerce-schema |
+| 2 | `sales-analytics` | Querying | orders, customers, products, category tree, sessions over ~2 years | m03 aggregate-functions, group-by-having, case-expressions, string-date-functions · m04 inner-join, outer-joins, self-cross-joins, join-fanout, semi-anti-joins · m05 subqueries, correlated-subqueries, set-operations, ctes, recursive-ctes · m06 window-basics, ranking-functions, running-totals-frames, lag-lead-gaps · m14 capstone-analytics |
+| 3 | `slow-app-rescue` | Performance & Concurrency | large generated tables (recursive CTE) for a marketplace app | m08 btree-indexes, composite-covering, explain-plans, query-tuning · m07 denormalization · m04 join-fanout · m12 sqlalchemy-core-orm (N+1) |
+| 4 | `payments-ledger` | Performance & Concurrency | accounts, ledger entries, transfers, idempotency keys | m09 acid, isolation-levels, locking-deadlocks, mvcc · m02 constraints-keys · m03 group-by-having (reconciliation) · m10 stored-procedures |
+| 5 | `saas-backend` | Production | tenants, users, projects, audit_log, settings JSON | m10 views, stored-procedures, triggers, json-in-mysql, users-privileges · m14 capstone-sql-injection, capstone-mysql-production · m12 python-drivers |
+| 6 | `app-data-layer` | Production | catalogue + orders + an events workload | m12 python-drivers, sqlalchemy-core-orm, pandas-sql, alembic-migrations · m13 jdbc, jpa-hibernate, spring-data-jpa, liquibase-flyway · m11 sql-vs-nosql, nosql-types, choosing-database |
+| 7 | `db-migration` | Production | legacy 5.7-style DB (denormalized, latin1 notes, no FKs, bad dates) + attached `target` | m12 alembic-migrations · m13 liquibase-flyway · m14 capstone-mysql-production · m02 create-tables-types, null-logic, insert-update-delete · m03 string-date-functions · m08 query-tuning · m09 acid · m10 triggers · m07 third-normal-form |
+
+Every lesson of m01–m14 appears at least once above; `tools/checkprojects.mjs` reports any lesson that no ready project links.
+
+### Status
+- [x] Plan (this section)
+- [x] Projects engine port: projects.js, projgrade.js, index.js, hub.js, checkprojects, walkprojects, tab + home button, dev.html
+- [ ] Visualizer engine `js/sqlviz.js` + `tools/checkviz.mjs`
+- [ ] Visualizer UI `js/viz.js` + presets + tab, home, lesson and Playground buttons
+- [ ] Two-session, two-database and index modes
+- [ ] Projects: [ ] online-store [ ] sales-analytics [ ] slow-app-rescue [ ] payments-ledger [ ] saas-backend [ ] app-data-layer [ ] db-migration
+- [ ] README, hub card, memory
