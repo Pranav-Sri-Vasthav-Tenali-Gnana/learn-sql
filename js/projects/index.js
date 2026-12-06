@@ -7,13 +7,13 @@ export const GROUPS = [
   ['Production', 'PRODUCTION · SECURITY, CODE AND MIGRATIONS'],
 ];
 export const PROJECTS = [
-  { id: 'online-store', kind: 'Design', t: 'An Online Store from Zero', lv: 'Beginner', c: '#34d399', ready: false,
+  { id: 'online-store', kind: 'Design', t: 'An Online Store from Zero', lv: 'Beginner', c: '#34d399', ready: true,
     d: 'Turn a shop’s messy order spreadsheet into a real MySQL database: requirements, an ER model, tables with the right types, keys and constraints, normalization to BCNF, safe changes and first reports.',
     covers: 'ER model · types · keys & constraints · 1NF → BCNF · INSERT/UPDATE/DELETE · NULL logic · first reports' },
-  { id: 'sales-analytics', kind: 'Querying', t: 'A Sales Analytics Warehouse', lv: 'Intermediate', c: '#60a5fa', ready: false,
+  { id: 'sales-analytics', kind: 'Querying', t: 'A Sales Analytics Warehouse', lv: 'Intermediate', c: '#60a5fa', ready: true,
     d: 'Management has questions; answer each one with SQL: aggregates, every join type, subqueries, sets, CTEs, a recursive category tree and window functions up to cohort retention.',
     covers: 'GROUP BY · CASE · joins & fan-out · semi/anti joins · subqueries · CTEs · recursion · windows · cohorts' },
-  { id: 'slow-app-rescue', kind: 'Performance & Concurrency', t: 'Rescue a Slow App', lv: 'Advanced', c: '#fb923c', ready: false,
+  { id: 'slow-app-rescue', kind: 'Performance & Concurrency', t: 'Rescue a Slow App', lv: 'Advanced', c: '#fb923c', ready: true,
     d: 'A marketplace slows to a crawl as its tables grow. Read the plans, design B-tree, composite and covering indexes, rewrite queries, kill N+1 and fix pagination.',
     covers: 'EXPLAIN · B-trees · composite & covering · leftmost prefix · sargable · N+1 · keyset pagination · summary tables' },
   { id: 'payments-ledger', kind: 'Performance & Concurrency', t: 'A Payments Ledger', lv: 'Advanced', c: '#f87171', ready: false,
