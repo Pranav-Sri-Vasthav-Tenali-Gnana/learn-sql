@@ -493,3 +493,8 @@ tr[style*="--g"]>td:first-child{box-shadow:inset 4px 0 hsl(calc(var(--g) * 67 + 
 .vpage b{font-weight:500;padding:0 3px;border-radius:4px} .vpage b small{color:var(--faint)} .vpage b.hit{background:color-mix(in srgb,var(--acc2) 30%,transparent)}
 .vidx .vtbl table td{padding:2px 7px}
 @media (max-width:1100px){.vsessions{grid-template-columns:1fr}}
+.hub-btn{display:inline-flex;align-items:center;gap:8px;flex:none;height:34px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font-weight:600;font-size:13px;text-decoration:none}
+.hub-btn:hover,.hub-btn:focus-visible{border-color:var(--acc)}
+.hub-btn+.brand{min-width:120px}
+@media (max-width:1280px){.hub-btn{padding:0 8px}.hub-btn span{display:none}}
+@media (max-width:860px){.top{gap:10px}.hub-btn+.brand{min-width:0}}
